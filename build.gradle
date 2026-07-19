@@ -8,7 +8,13 @@
 buildscript {
     repositories {
         mavenCentral()
-        maven { url = 'https://maven.gofancy.wtf/releases' } // FancyGradle
+        maven {
+            // Реальный, подтверждённо рабочий адрес пакетов FancyGradle —
+            // maven.gofancy.wtf/releases оказался мёртвым/неверным, отсюда
+            // и падение прошлого прогона ("Could not find ...fancygradle...").
+            name = 'FancyGradle'
+            url = 'https://gitlab.com/api/v4/projects/26758973/packages/maven'
+        }
         maven { url = 'https://maven.minecraftforge.net/' }
     }
     dependencies {
