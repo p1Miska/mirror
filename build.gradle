@@ -1,0 +1,56 @@
+buildscript {
+    repositories {
+        maven { url = 'https://files.minecraftforge.net/maven' }
+        jcenter()
+        mavenCentral()
+    }
+    dependencies {
+        classpath group: 'net.minecraftforge.gradle', name: 'ForgeGradle', version: '2.3-SNAPSHOT', changing: true
+    }
+}
+apply plugin: 'net.minecraftforge.gradle.forge'
+apply plugin: 'java'
+
+version = "1.0.0"
+group = "com.mirror.clientmirror"
+archivesBaseName = "clientmirror"
+
+sourceCompatibility = targetCompatibility = "1.8"
+
+minecraft {
+    version = "1.12.2-14.23.5.2860"
+    runDir = "run"
+    mappings = "snapshot_20171003"
+    // локальный мир без подключения к серверу — можно сразу тестировать в SP
+}
+
+repositories {
+    mavenCentral()
+    maven { url 'https://jitpack.io' } // для Java-WebSocket
+}
+
+dependencies {
+    // Чистый Java WebSocket клиент без лишних зависимостей — совместим с Java 8 / ForgeGradle 2.3
+    compile 'org.java-websocket:Java-WebSocket:1.5.3'
+    // Gson уже поставляется с Minecraft/Forge, отдельно не подключаем
+}
+
+// Шейдим Java-WebSocket внутрь jar мода, чтобы не требовать отдельной установки библиотеки
+jar {
+    from {
+        configurations.compile.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+}
+
+processResources {
+    inputs.property "version", project.version
+    inputs.property "mcversion", project.minecraft.version
+
+    from(sourceSets.main.resources.srcDirs) {
+        include 'mcmod.info'
+        expand 'version': project.version, 'mcversion': project.minecraft.version
+    }
+    from(sourceSets.main.resources.srcDirs) {
+        exclude 'mcmod.info'
+    }
+}
