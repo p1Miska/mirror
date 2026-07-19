@@ -13,27 +13,29 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # ForgeGradle 2.3 (для MC 1.12.2) требует именно JDK 8.
+      # Мод таргетится на Java 8 (это то, что Mojang поставляет игрокам 1.12.2),
+      # и весь текущий community-тулчейн для 1.12.2 (ForgeGradle 5 + FancyGradle)
+      # проверенно работает именно под JDK 8 как runtime самого Gradle.
       - name: Set up JDK 8
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '8'
 
-      # Ставим сам Gradle нужной версии — wrapper-jar в репозитории не нужен,
-      # это единственная причина, почему сборку вообще можно было запустить
-      # без предварительной настройки локальной машины.
+      # ForgeGradle 5 требует Gradle заметно новее старого 4.9 (community-фикс
+      # для 1.12.2 использует 7.5) — ставим его напрямую, wrapper-jar в
+      # репозитории не нужен.
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '4.9'
+          gradle-version: '7.5'
           cache-read-only: false
 
-      # setupCiWorkspace — облегчённая версия setupDecompWorkspace специально для CI:
-      # деобфусцирует Minecraft (нужно для компиляции), но НЕ гоняет полный
-      # декомпилятор с исходниками — на порядок быстрее и стабильнее в контейнере.
+      # Важно: под ForgeGradle 5 задачи "setupCiWorkspace"/"setupDecompWorkspace"
+      # не существуют вообще — это были концепции старого ForgeGradle 2.x.
+      # Обычный "build" сам разруливает получение/патч Minecraft через FG5.
       - name: Build mod
-        run: gradle setupCiWorkspace build --stacktrace --no-daemon
+        run: gradle build --stacktrace --no-daemon
 
       - name: Upload built jar
         uses: actions/upload-artifact@v4
