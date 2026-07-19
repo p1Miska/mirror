@@ -1,0 +1,43 @@
+name: Build Forge mod
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+  workflow_dispatch: {}   # позволяет запускать сборку вручную кнопкой "Run workflow" во вкладке Actions
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # ForgeGradle 2.3 (для MC 1.12.2) требует именно JDK 8.
+      - name: Set up JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      # Ставим сам Gradle нужной версии — wrapper-jar в репозитории не нужен,
+      # это единственная причина, почему сборку вообще можно было запустить
+      # без предварительной настройки локальной машины.
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '4.9'
+          cache-read-only: false
+
+      # setupCiWorkspace — облегчённая версия setupDecompWorkspace специально для CI:
+      # деобфусцирует Minecraft (нужно для компиляции), но НЕ гоняет полный
+      # декомпилятор с исходниками — на порядок быстрее и стабильнее в контейнере.
+      - name: Build mod
+        run: gradle setupCiWorkspace build --stacktrace --no-daemon
+
+      - name: Upload built jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: clientmirror-jar
+          path: build/libs/*.jar
+          if-no-files-found: error
