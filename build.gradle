@@ -56,17 +56,27 @@ repositories {
     mavenCentral()
 }
 
+// В Gradle 7+ конфигурацию 'implementation' напрямую резолвить нельзя
+// (canBeResolved=false — так и задумано, это часть новой модели конфигураций).
+// Заводим отдельную 'shade' конфигурацию специально для шейдинга в jar,
+// и подключаем её к implementation, чтобы зависимость участвовала в компиляции
+// как обычно.
+configurations {
+    shade
+    implementation.extendsFrom shade
+}
+
 dependencies {
     minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2860'
     // Чистый Java WebSocket клиент без лишних зависимостей — совместим с Java 8.
-    implementation 'org.java-websocket:Java-WebSocket:1.5.3'
+    shade 'org.java-websocket:Java-WebSocket:1.5.3'
     // Gson уже поставляется с Minecraft/Forge, отдельно не подключаем.
 }
 
 // Шейдим Java-WebSocket внутрь jar мода, чтобы не требовать отдельной установки библиотеки.
 jar {
     from {
-        configurations.implementation.collect { it.isDirectory() ? it : zipTree(it) }
+        configurations.shade.collect { it.isDirectory() ? it : zipTree(it) }
     }
 }
 
