@@ -1,8 +1,10 @@
 buildscript {
     repositories {
         maven { url = 'https://files.minecraftforge.net/maven' }
-        jcenter()
+        // jcenter() полностью закрыт с 2024 года и больше ничего не резолвит —
+        // если билд падал именно из-за этого, эта строка была причиной.
         mavenCentral()
+        maven { url = 'https://libraries.minecraft.net' } // на случай транзитивных зависимостей Mojang
     }
     dependencies {
         classpath group: 'net.minecraftforge.gradle', name: 'ForgeGradle', version: '2.3-SNAPSHOT', changing: true
@@ -18,7 +20,7 @@ archivesBaseName = "clientmirror"
 sourceCompatibility = targetCompatibility = "1.8"
 
 minecraft {
-    version = "1.12.2-14.23.5.2860"
+    version = "1.12.2-14.23.5.2859"
     runDir = "run"
     mappings = "snapshot_20171003"
     // локальный мир без подключения к серверу — можно сразу тестировать в SP
@@ -26,7 +28,6 @@ minecraft {
 
 repositories {
     mavenCentral()
-    maven { url 'https://jitpack.io' } // для Java-WebSocket
 }
 
 dependencies {
